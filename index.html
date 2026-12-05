@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pera Plus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#100b20;--panel:#1c1431;--panel2:#281b43;--purple:#9657ff;--pink:#d45cff;--text:#fff;--muted:#b9aacd;--green:#49d99a;--red:#ff647d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Fredoka,Arial,sans-serif;overflow-x:hidden}
+.ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 12% 12%,#3b1c6555,transparent 42%),radial-gradient(ellipse at 88% 75%,#6a258544,transparent 38%)}
+.ambient span{position:absolute;display:block;border-radius:50%;filter:blur(2px);opacity:.25;animation:floatGlow 16s ease-in-out infinite alternate}
+.ambient span:nth-child(1){width:190px;height:190px;left:-55px;top:18%;background:#9b5cff;animation-duration:19s}
+.ambient span:nth-child(2){width:145px;height:145px;right:-35px;top:48%;background:#e05cff;animation-duration:23s;animation-delay:-5s}
+.ambient span:nth-child(3){width:95px;height:95px;left:52%;bottom:8%;background:#633bff;animation-duration:17s;animation-delay:-8s}
+@keyframes floatGlow{from{transform:translate3d(0,-24px,0) scale(.9)}to{transform:translate3d(22px,34px,0) scale(1.18)}}
+@keyframes softShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.balance{background-size:200% 200%;animation:rise .35s ease,softShimmer 9s ease-in-out infinite alternate}
+.card{position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;inset:-80% auto auto -45%;width:38%;height:260%;transform:rotate(28deg);background:linear-gradient(90deg,transparent,#ffffff0b,transparent);animation:cardSweep 12s linear infinite;pointer-events:none}
+@keyframes cardSweep{0%{left:-55%}100%{left:135%}}
+@media(prefers-reduced-motion:reduce){.ambient span,.balance,.card:before{animation:none!important}}
+button,input,select{font:inherit}button{border:0;cursor:pointer}
+.app{max-width:600px;margin:auto;padding:18px 15px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 22px}
+.logo{font-size:25px;font-weight:700;color:#c39aff}.logo span{color:white}
+.small{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid #382755;border-radius:20px;padding:18px;margin:13px 0;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+h2,h3,p{margin-top:0}h2{font-size:21px}
+.balance{background:linear-gradient(135deg,#7136d5,#a34de5);border:0}
+.balance .amount{font-size:clamp(27px,8vw,38px);font-weight:700;margin:12px 0;overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+.btn{background:var(--purple);color:white;border-radius:13px;padding:12px 16px;font-weight:600}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:#382653}.btn.green{background:#168d66}.btn.red{background:#a93651}.btn.full{width:100%}
+input,select{width:100%;padding:13px;border:1px solid #493366;border-radius:12px;background:#120c20;color:white;margin:7px 0 13px;outline:none}
+label{font-size:14px;color:#d8c9e9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel2);padding:13px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.stat strong{display:block;font-size:20px;margin-top:5px;overflow-wrap:anywhere}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#170f29;border-top:1px solid #382755;display:flex;justify-content:flex-start;gap:5px;padding:9px;z-index:5;overflow-x:auto}
+.nav button{flex:0 0 auto;background:transparent;color:#c7b8dc;padding:10px 12px;border-radius:12px;font-size:12px}
+.nav button.active{background:#382653;color:white}
+.page{display:none}.page.active{display:block}
+.item{padding:13px 0;border-bottom:1px solid #382755}.item:last-child{border:0}
+.tag{display:inline-block;padding:5px 10px;border-radius:20px;background:#39265a;color:#d7baff;font-size:12px}
+.notice{background:#2d2143;border-radius:12px;padding:12px;color:#e4d5f8;font-size:13px;line-height:1.5}
+#setup{position:fixed;inset:0;background:radial-gradient(circle at top,#39205f,#100b20 65%);display:none;align-items:center;justify-content:center;padding:22px;z-index:20}
+.setupbox{width:100%;max-width:390px;background:#1c1431;border:1px solid #493366;border-radius:24px;padding:25px;box-shadow:0 20px 80px #0008}
+.setupbox h1{font-size:32px;margin-bottom:5px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#eee;color:#21152e;padding:11px 18px;border-radius:12px;display:none;z-index:50;max-width:90%;text-align:center;box-shadow:0 8px 30px #0005}
+.adminbox{border:1px solid #a65cff}.admin-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.status-pending{color:#c39aff}.status-processing{color:#ffc76b}.status-paying{color:#d45cff}.status-completed{color:#49d99a}.status-rejected{color:#ff647d}
+hr{border:0;border-top:1px solid #382755;margin:15px 0}
+.empty{color:var(--muted);text-align:center;padding:20px 5px}
+.status-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.arrow-btn{width:42px;height:40px;border-radius:12px;background:#382653;color:white;font-size:22px}
+.arrow-btn:disabled{opacity:.35;cursor:not-allowed}
+.counter{font-size:13px;color:var(--muted);text-align:center;flex:1}
+.danger-zone{border:1px solid #a93651;background:#281526;border-radius:14px;padding:13px}
+.announcement{background:#2d2143;border:1px solid #493366;border-radius:13px;padding:13px;margin:10px 0}
+.announcement p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.withdraw-ref{font-size:12px;color:#d7baff;overflow-wrap:anywhere}
+.menu-wrap{position:relative}.dots{background:#382653;color:#fff;border-radius:9px;padding:5px 10px;font-size:20px}.menu-pop{position:absolute;right:0;top:34px;z-index:8;background:#241738;border:1px solid #63458a;border-radius:10px;padding:6px;min-width:115px;box-shadow:0 8px 24px #0008}.menu-pop button{display:block;width:100%;text-align:left;background:transparent;color:#fff;padding:9px;border-radius:7px}.giveaway-winner{background:linear-gradient(135deg,#42246b,#2b1b45);border:1px solid #8053ba;border-radius:14px;padding:13px;margin-top:12px}
+@media(max-width:380px){.nav button{padding:9px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+<div id="setup"><div class="setupbox">
+ <div class="logo">PERA <span>PLUS</span></div>
+ <p class="small">Welcome! Choose a username to get started.</p><h1>Let's begin 👋</h1>
+ <p class="muted">Your username will be saved on this device. You won't need a password next time.</p>
+ <label>Your username</label><input id="newUsername" maxlength="20" placeholder="Enter a username" autocomplete="nickname">
+ <button class="btn full" onclick="saveUsername()">Start using Pera Plus</button>
+ <p class="small" style="margin-top:15px">Use a username that does not contain private information.</p>
+</div></div>
+
+<div class="app" id="app">
+<header><div class="logo">PERA <span>PLUS</span></div><div style="text-align:right"><div id="hello">Hello!</div><div class="small">Your local profile</div></div></header>
+<div class="notice">Pera Plus is a local simulation. Balances, rewards, and withdrawal requests are virtual and do not represent real money or actual payouts.</div>
+
+<section id="home" class="page active">
+ <div class="card balance"><div>YOUR VIRTUAL BALANCE</div><div class="amount" id="balance">₱0.00</div><div class="small" style="color:#f0e5ff">Welcome back, <b id="homeUser"></b>!</div></div>
+ <div class="grid"><div class="stat"><span class="small">Total rewards</span><strong id="totalRewards">₱0.00</strong></div><div class="stat"><span class="small">Invited users</span><strong id="inviteCount">0</strong></div></div>
+ <div class="card"><h3>Daily reward</h3><p class="muted">Claim your virtual daily reward.</p><button class="btn full" id="dailyButton" onclick="claimDaily()">Claim ₱10 virtual reward</button></div>
+ <div class="card"><h3>Quick actions</h3><div class="grid"><button class="btn secondary" onclick="showPage('tasks')">Tasks</button><button class="btn secondary" onclick="showPage('withdraw')">Withdraw</button><button class="btn secondary" onclick="showPage('referrals')">Invite friends</button><button class="btn secondary" onclick="showPage('status')">Check status</button></div></div>
+ <div class="card"><h3>Hourly Giveaway</h3><p class="muted">Join this hour’s virtual giveaway. The countdown follows your device clock.</p><div class="stat"><span class="small">Next draw in</span><strong id="giveawayCountdown">--:--:--</strong></div><p class="small" id="giveawayEntryState">You have not joined this hour.</p><button class="btn full" id="joinGiveawayBtn" onclick="joinHourlyGiveaway()">Join Hourly Giveaway</button><div class="giveaway-winner"><span class="small">Last hourly winner</span><h3 id="lastGiveawayWinner">No winner yet</h3></div></div>
+</section>
+
+<section id="tasks" class="page"><h2>Tasks & Rewards</h2><div class="card"><h3>Simulated advertisement task</h3><p class="muted">Complete a short simulated task to receive virtual credits.</p><p id="adTimer" class="small">Ready when you are.</p><button class="btn full" id="adButton" onclick="watchAd()">Start task · ₱5 virtual credits</button></div></section>
+
+<section id="referrals" class="page"><h2>Invite friends</h2><div class="card"><p class="muted">Your local referral code</p><h2 id="inviteCode">—</h2><button class="btn full" onclick="copyInvite()">Copy referral code</button>
+ <hr><h3>Have a referral code?</h3>
+ <label>Enter a friend's referral code</label>
+ <input id="redeemReferralCode" maxlength="20" placeholder="Enter referral code">
+ <button class="btn secondary full" onclick="redeemReferralCode()">Submit referral code</button>
+ <p class="small">Referral redemption and the ₱100 virtual inviter reward need a shared backend to work across different devices. This local-only version cannot verify or credit another user's account.</p>
+ <hr><div class="stat"><span class="small">Invited users tracked locally</span><strong id="refCount">0</strong></div><p class="small">Referral tracking is stored on this device. It does not sync across different users or devices.</p></div></section>
+
+<section id="withdraw" class="page"><h2>Virtual withdrawal</h2><div class="card">
+ <div class="notice">This creates a simulated request only. No GCash, Maya, or bank transfer will be sent.</div>
+ <p class="muted">Available virtual balance</p><h2 id="withdrawBalance">₱0.00</h2>
+ <label>Amount</label><input id="withdrawAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+ <label>Payment method (display only)</label><select id="paymentMethod" onchange="togglePaymentFields()"><option>GCash</option><option>Maya</option><option>Bank</option></select>
+ <label>Account name (optional)</label><input id="accountName" maxlength="60" placeholder="Account holder name">
+ <div id="ewalletFields"><label>GCash / Maya number (demo only)</label><input id="walletNumber" inputmode="numeric" maxlength="20" placeholder="Enter demo mobile number"></div>
+ <div id="bankFields" style="display:none"><label>Bank name (demo only)</label><input id="bankName" maxlength="50" placeholder="Enter bank name"><label>Bank account number (demo only)</label><input id="bankNumber" inputmode="numeric" maxlength="30" placeholder="Enter demo bank account number"></div>
+ <p class="small">Privacy reminder: Pera Plus is a local simulation and cannot send payouts. Do not enter real GCash, Maya, or bank details. Use sample/demo information only.</p>
+ <button class="btn full" onclick="requestWithdrawal()">Submit simulated request</button>
+</div></section>
+
+<section id="status" class="page"><h2>Withdrawal Status</h2><div class="card">
+ <div class="admin-heading"><h3>Active requests</h3><span class="tag">Live locally</span></div>
+ <p class="muted">Completed and rejected requests leave this active panel. Use the arrows to switch between active requests.</p>
+ <div id="userStatusList"></div>
+ <div class="status-controls" id="statusControls" style="display:none"><button class="arrow-btn" id="statusPrev" onclick="moveStatus(-1)" aria-label="Previous request">&lt;</button><div class="counter" id="statusCounter"></div><button class="arrow-btn" id="statusNext" onclick="moveStatus(1)" aria-label="Next request">&gt;</button></div>
+ <div id="noActiveStatus" class="empty" style="display:none">No active withdrawal requests.</div>
+ <hr><h3>Past requests</h3><div id="pastStatusList"></div>
+</div></section>
+
+<section id="history" class="page"><h2>Activity history</h2><div class="card"><h3>Transactions</h3><div id="transactions"></div></div><div class="card"><h3>Withdrawal requests</h3><div id="withdrawals"></div></div></section>
+
+<section id="notifications" class="page"><h2>Alerts & Announcements</h2>
+ <div class="card"><h3>Announcements</h3><div id="announcementList"></div><div class="status-controls" id="announcementControls" style="display:none"><button class="arrow-btn" onclick="moveAlert('announcement',-1)">&lt;</button><div class="counter" id="announcementCounter"></div><button class="arrow-btn" onclick="moveAlert('announcement',1)">&gt;</button></div></div>
+ <div class="card"><h3>Notifications</h3><div id="notificationList"></div><div class="status-controls" id="notificationControls" style="display:none"><button class="arrow-btn" onclick="moveAlert('notification',-1)">&lt;</button><div class="counter" id="notificationCounter"></div><button class="arrow-btn" onclick="moveAlert('notification',1)">&gt;</button></div></div>
+</section>
+
+<section id="admin" class="page"><h2>Admin Panel</h2><div class="card adminbox">
+ <div id="adminLocked"><h3>Administrator access</h3><p class="muted">Unlock the administration panel.</p><label>Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" placeholder="Enter PIN"><button class="btn full" onclick="unlockAdmin()">Unlock Admin</button></div>
+ <div id="adminUnlocked" style="display:none">
+  <div class="admin-heading"><h3>Admin Dashboard</h3><span class="tag">Unlocked</span></div>
+  <p class="small">Admin access remains unlocked while you navigate the app. Lock it manually when finished.</p>
+  <div class="grid"><div class="stat"><span class="small">Active withdrawal requests</span><strong id="adminRequestCount">0</strong></div><div class="stat"><span class="small">Virtual balance</span><strong id="adminBalance">₱0.00</strong></div><div class="stat"><span class="small">Total rewards</span><strong id="adminRewards">₱0.00</strong></div><div class="stat"><span class="small">Transactions</span><strong id="adminTransactionCount">0</strong></div></div>
+  <hr><h3>Withdrawal management</h3><p class="small">Change the status of each simulated withdrawal request.</p><div id="adminWithdrawals"></div>
+  <div class="status-controls" id="adminWithdrawalControls" style="display:none">
+   <button class="arrow-btn" id="adminWithdrawalPrev" onclick="moveAdminWithdrawal(-1)" aria-label="Previous admin withdrawal">&lt;</button>
+   <div class="counter" id="adminWithdrawalCounter"></div>
+   <button class="arrow-btn" id="adminWithdrawalNext" onclick="moveAdminWithdrawal(1)" aria-label="Next admin withdrawal">&gt;</button>
+  </div>
+  <hr><h3>Add virtual credits</h3><label>Username (leave blank for everyone)</label><input id="adminTarget" placeholder="Username or blank for all"><label>Amount</label><input id="adminAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"><label>Credit reason / optional notification</label><input id="adminCreditReason" placeholder="e.g. Hourly Giveaway Winner, Compensation"><label class="small"><input id="adminCreditNotify" type="checkbox" checked style="width:auto;margin:0 6px 0 0">Send notification</label><button class="btn full" onclick="adminAddMoney()">Add virtual credits</button><p class="small">Local mode can credit only the current browser profile. “Everyone” means all profiles only when a shared backend is connected.</p>
+  <hr><h3>Hourly Giveaway Admin</h3><p class="small">Only usernames that joined this current hourly round can be rolled.</p><div class="stat"><span class="small">Joined entries</span><strong id="giveawayEntryCount">0</strong></div><div id="giveawayEntries" class="small"></div><button class="btn full" onclick="rollHourlyGiveaway()">🎡 Roll winner</button><p class="small" id="giveawayAdminResult"></p>
+  <hr><h3>Announcement management</h3><label>Announcement message</label><input id="announcementText" placeholder="Write an announcement"><button class="btn full" onclick="publishAnnouncement()">Publish announcement</button><p class="small">Select an announcement in Alerts to edit or clear it here or there.</p>
+  <hr><h3>Send custom notification</h3><label>Send to</label><select id="customTarget"><option value="all">Everyone</option><option value="one">One username</option></select><input id="customTargetName" placeholder="Username (if one user)"><label>Message</label><input id="customMessage" placeholder="Write a message"><button class="btn secondary full" onclick="sendCustomMessage()">Send notification</button>
+  <hr><div class="danger-zone"><h3>Reset all virtual money & stats</h3><p class="small">Resets the virtual balance, rewards, referral/task stats, transactions, and withdrawal records stored in this browser. It cannot reset data on other devices.</p><button class="btn red full" onclick="resetAllMoneyStats()">Reset all money & stats</button></div>
+  <hr><button class="btn red full" onclick="lockAdmin()">Lock Admin</button>
+ </div>
+</div></section>
+
+<section id="profile" class="page"><h2>My Profile</h2><div class="card"><p class="muted">Current username</p><h2 id="profileName"></h2><p class="small">Your profile is stored locally in this browser.</p><button class="btn secondary full" onclick="changeUsername()">Change username</button><hr><button class="btn red full" onclick="resetApp()">Reset local app data</button></div></section>
+</div>
+
+<nav class="nav">
+ <button class="active" data-page="home" onclick="showPage('home',this)">Home</button><button data-page="tasks" onclick="showPage('tasks',this)">Tasks</button><button data-page="referrals" onclick="showPage('referrals',this)">Invite</button><button data-page="withdraw" onclick="showPage('withdraw',this)">Withdraw</button><button data-page="status" onclick="showPage('status',this)">Status</button><button data-page="admin" onclick="showPage('admin',this)">Admin</button><button data-page="notifications" onclick="showPage('notifications',this)">Alerts</button><button data-page="profile" onclick="showPage('profile',this)">Profile</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const DBKEY="peraplus_username_local_v2";
+const ADMIN_PIN="2468";
+let db=loadDB(),adRunning=false,statusIndex=0,adminWithdrawalIndex=0,announcementIndex=0,notificationIndex=0;
+
+function loadDB(){
+ try{
+  const saved=localStorage.getItem(DBKEY);
+  if(saved){
+   const d=JSON.parse(saved);
+   return {username:d.username||"",balance:Number(d.balance)||0,totalRewards:Number(d.totalRewards)||0,dailyDate:d.dailyDate||"",adCount:Number(d.adCount)||0,adDate:d.adDate||"",inviteCode:d.inviteCode||"",inviteCount:Number(d.inviteCount)||0,transactions:Array.isArray(d.transactions)?d.transactions:[],withdrawals:Array.isArray(d.withdrawals)?d.withdrawals:[],notifications:Array.isArray(d.notifications)?d.notifications:[],announcements:Array.isArray(d.announcements)?d.announcements:[],giveawayEntries:Array.isArray(d.giveawayEntries)?d.giveawayEntries:[],giveawayHour:d.giveawayHour||"",lastGiveawayWinner:d.lastGiveawayWinner||""};
+  }
+ }catch(e){}
+ return {username:"",balance:0,totalRewards:0,dailyDate:"",adCount:0,adDate:"",inviteCode:"",inviteCount:0,transactions:[],withdrawals:[],notifications:[],announcements:[],giveawayEntries:[],giveawayHour:"",lastGiveawayWinner:""};
+}
+function saveDB(){localStorage.setItem(DBKEY,JSON.stringify(db))}
+function money(n){return "₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function formatNumber(n){return Number(n||0).toLocaleString("en-PH")}
+function toast(message){
+ const el=document.getElementById("toast");el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2600);
+}
+function withdrawalToast(message){
+ const el=document.getElementById("toast");el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",5000);
+}
+function validName(name){return /^[a-zA-Z0-9_]{3,20}$/.test(name)}
+function saveUsername(){
+ const name=document.getElementById("newUsername").value.trim();
+ if(!validName(name)){toast("Use 3–20 letters, numbers, or underscores.");return}
+ db.username=name;if(!db.inviteCode)db.inviteCode="PP"+Math.random().toString(36).slice(2,8).toUpperCase();
+ saveDB();startApp();
+}
+function startApp(){
+ const hasUser=!!db.username;
+ document.getElementById("setup").style.display=hasUser?"none":"flex";
+ document.getElementById("app").style.display=hasUser?"block":"none";
+ if(!hasUser)return;
+ document.getElementById("hello").textContent="Hello, "+db.username;
+ document.getElementById("homeUser").textContent=db.username;
+ document.getElementById("profileName").textContent=db.username;
+ document.getElementById("inviteCode").textContent=db.inviteCode;
+ render();
+}
+function showPage(page,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const target=document.getElementById(page);if(target)target.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");else{const nav=document.querySelector('[data-page="'+page+'"]');if(nav)nav.classList.add("active")}
+ if(page==="admin")renderAdmin();
+ if(page==="status")renderUserStatus();
+ if(page==="notifications")renderAnnouncements();
+}
+function hourKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()+"-"+d.getHours()}
+function ensureGiveawayHour(){const key=hourKey();if(db.giveawayHour!==key){db.giveawayHour=key;db.giveawayEntries=[];saveDB()}}
+function joinHourlyGiveaway(){ensureGiveawayHour();if(db.giveawayEntries.includes(db.username)){toast("You already joined this hour.");return}db.giveawayEntries.push(db.username);saveDB();renderGiveaway();toast("You joined the hourly giveaway!")}
+function renderGiveaway(){ensureGiveawayHour();const entries=db.giveawayEntries||[];const joined=entries.includes(db.username);const btn=document.getElementById("joinGiveawayBtn");if(btn){btn.disabled=joined;btn.textContent=joined?"Joined this hour":"Join Hourly Giveaway"}const state=document.getElementById("giveawayEntryState");if(state)state.textContent=joined?"You are entered in this hour’s draw.":"You have not joined this hour.";const winner=document.getElementById("lastGiveawayWinner");if(winner)winner.textContent=db.lastGiveawayWinner||"No winner yet";const count=document.getElementById("giveawayEntryCount");if(count)count.textContent=String(entries.length);const list=document.getElementById("giveawayEntries");if(list)list.textContent=entries.length?"Joined: "+entries.join(", "):"No entries yet."}
+function updateGiveawayClock(){const now=new Date(),next=new Date(now);next.setHours(now.getHours()+1,0,0,0);const ms=next-now;const h=String(Math.floor(ms/3600000)).padStart(2,"0"),m=String(Math.floor(ms%3600000/60000)).padStart(2,"0"),sec=String(Math.floor(ms%60000/1000)).padStart(2,"0");const el=document.getElementById("giveawayCountdown");if(el)el.textContent=h+":"+m+":"+sec;ensureGiveawayHour();renderGiveaway()}
+function rollHourlyGiveaway(){if(!adminIsUnlocked()){toast("Unlock admin first.");return}ensureGiveawayHour();const entries=[...new Set(db.giveawayEntries||[])];const out=document.getElementById("giveawayAdminResult");if(!entries.length){if(out)out.textContent="No joined users to roll.";toast("No giveaway entries yet.");return}let spins=0;const roll=setInterval(()=>{const preview=entries[Math.floor(Math.random()*entries.length)];if(out)out.textContent="Rolling… "+preview;spins++;if(spins>=18){clearInterval(roll);const winner=entries[Math.floor(Math.random()*entries.length)];db.lastGiveawayWinner=winner;db.giveawayEntries=[];db.giveawayHour=hourKey();saveDB();if(out)out.textContent="Winner: "+winner+" · Add virtual credits manually and select “Hourly Giveaway Winner” as the reason.";renderGiveaway();renderAdmin();toast("Hourly giveaway winner: "+winner)}} ,100)}
+function addTransaction(type,amount,description){
+ db.transactions.unshift({type,amount,description,date:new Date().toLocaleString()});
+}
+function notify(message){
+ db.notifications.unshift({message,date:new Date().toLocaleString()});
+}
+function credit(amount,reason){
+ db.balance+=amount;db.totalRewards+=amount;addTransaction("Credit",amount,reason);notify(reason+" · "+money(amount));saveDB();render();
+}
+function claimDaily(){
+ const today=new Date().toDateString();if(db.dailyDate===today){toast("You already claimed today's reward.");return}
+ db.dailyDate=today;credit(10,"Daily virtual reward");toast("Daily virtual reward claimed!");
+}
+function watchAd(){
+ if(adRunning)return;const today=new Date().toDateString();
+ if(db.adDate!==today){db.adDate=today;db.adCount=0}
+ if(db.adCount>=10){toast("Daily simulated task limit reached.");return}
+ adRunning=true;let seconds=10;const button=document.getElementById("adButton"),timer=document.getElementById("adTimer");
+ button.disabled=true;button.textContent="Please wait...";timer.textContent="Task simulation: "+seconds+" seconds";
+ const interval=setInterval(()=>{seconds--;timer.textContent="Task simulation: "+seconds+" seconds";if(seconds<=0){clearInterval(interval);adRunning=false;db.adCount++;button.disabled=false;button.textContent="Start task · ₱5 virtual credits";timer.textContent="Task completed.";credit(5,"Simulated advertisement task");toast("Virtual task reward credited!")}},1000);
+}
+function copyInvite(){
+ const code=db.inviteCode;
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>toast("Referral code copied!")).catch(()=>toast("Your code: "+code));
+ else toast("Your code: "+code);
+}
+function redeemReferralCode(){
+ const field=document.getElementById("redeemReferralCode");
+ const code=(field.value||"").trim().toUpperCase();
+ if(!code){toast("Enter a referral code first.");return}
+ if(code===String(db.inviteCode||"").toUpperCase()){toast("You cannot use your own referral code.");return}
+ toast("Referral verification needs a shared backend. No reward was added.");
+}
+function togglePaymentFields(){
+ const method=document.getElementById("paymentMethod").value;
+ const bank=method==="Bank";
+ document.getElementById("ewalletFields").style.display=bank?"none":"block";
+ document.getElementById("bankFields").style.display=bank?"block":"none";
+}
+function requestWithdrawal(){
+ const amount=Number(document.getElementById("withdrawAmount").value);
+ if(!Number.isFinite(amount)||amount<=0){toast("Enter an amount above zero.");return}
+ if(amount>db.balance){toast("Insufficient virtual balance.");return}
+ const method=document.getElementById("paymentMethod").value,account=document.getElementById("accountName").value.trim(),walletNumber=document.getElementById("walletNumber").value.trim(),bankName=document.getElementById("bankName").value.trim(),bankNumber=document.getElementById("bankNumber").value.trim();
+ if(!confirm("Are you sure you want to submit a simulated withdrawal for "+money(amount)+"?\\n\\nThis is virtual only. No real payment will be sent."))return;
+ db.balance-=amount;
+ const request={id:Date.now(),reference:"PPW-"+Date.now().toString(36).toUpperCase(),amount,method,account,walletNumber:method==="Bank"?"":walletNumber,bankName:method==="Bank"?bankName:"",bankNumber:method==="Bank"?bankNumber:"",status:"Pending",reason:"",date:new Date().toLocaleString(),refunded:false};
+ db.withdrawals.unshift(request);addTransaction("Debit",amount,"Simulated withdrawal request "+request.reference);
+ notify("Your simulated withdrawal request "+request.reference+" is Pending.");
+ saveDB();render();
+ document.getElementById("withdrawAmount").value="";document.getElementById("accountName").value="";document.getElementById("walletNumber").value="";document.getElementById("bankName").value="";document.getElementById("bankNumber").value="";
+ withdrawalToast("Withdrawal request submitted · "+request.reference);
+}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function statusClass(status){return {"Pending":"status-pending","Processing":"status-processing","Paying":"status-paying","Completed":"status-completed","Rejected":"status-rejected"}[status]||""}
+function requestCard(w){
+ return `<div class="item"><div class="admin-heading"><h3>${money(w.amount)}</h3><span class="tag ${statusClass(w.status)}">${escapeHTML(w.status)}</span></div><div class="withdraw-ref">${escapeHTML(w.reference||("PPW-"+w.id))}</div><p class="small">Request number: ${escapeHTML(w.reference||w.id)}</p><p class="small">Payment method: ${escapeHTML(w.method)}</p>${w.method==="Bank"?`<p class="small">Bank: ${escapeHTML(w.bankName||"Not provided")}</p><p class="small">Bank account no. (demo): ${escapeHTML(w.bankNumber||"Not provided")}</p>`:`<p class="small">Wallet no. (demo): ${escapeHTML(w.walletNumber||"Not provided")}</p>`}<p class="small">Submitted: ${escapeHTML(w.date)}</p>${w.reason?`<div class="notice"><b>Admin message:</b> ${escapeHTML(w.reason)}</div>`:""}</div>`;
+}
+function renderUserStatus(){
+ const box=document.getElementById("userStatusList");if(!box)return;
+ const active=db.withdrawals.filter(w=>w.status!=="Completed"&&w.status!=="Rejected");
+ const now=Date.now(),beforeCount=db.withdrawals.length;db.withdrawals=db.withdrawals.filter(w=>{if(w.status!=="Completed")return true;const done=Number(w.completedAt)||new Date(w.date).getTime()||now;return now-done<30*24*60*60*1000});if(db.withdrawals.length!==beforeCount)saveDB();const past=db.withdrawals.filter(w=>w.status==="Completed"||w.status==="Rejected");
+ const controls=document.getElementById("statusControls"),empty=document.getElementById("noActiveStatus");
+ if(!active.length){box.innerHTML="";controls.style.display="none";empty.style.display="block"}
+ else{
+  empty.style.display="none";controls.style.display="flex";if(statusIndex>=active.length)statusIndex=active.length-1;if(statusIndex<0)statusIndex=0;
+  box.innerHTML=requestCard(active[statusIndex]);
+  document.getElementById("statusCounter").textContent=(statusIndex+1)+" of "+active.length;
+  document.getElementById("statusPrev").disabled=statusIndex===0;
+  document.getElementById("statusNext").disabled=statusIndex===active.length-1;
+ }
+ document.getElementById("pastStatusList").innerHTML=past.length?past.map(requestCard).join(""):"<div class='empty'>No completed or rejected requests.</div>";
+}
+function moveStatus(direction){
+ const active=db.withdrawals.filter(w=>w.status!=="Completed"&&w.status!=="Rejected");
+ statusIndex=Math.max(0,Math.min(active.length-1,statusIndex+direction));renderUserStatus();
+}
+function renderAnnouncements(){
+ const box=document.getElementById("announcementList"),nbox=document.getElementById("notificationList");if(!box)return;
+ if(announcementIndex>=db.announcements.length)announcementIndex=Math.max(0,db.announcements.length-1);if(announcementIndex<0)announcementIndex=0;
+ const a=db.announcements[announcementIndex],ac=document.getElementById("announcementControls");if(ac)ac.style.display=db.announcements.length>1?"flex":"none";
+ box.innerHTML=a?`<div class="announcement"><div class="admin-heading"><span class="small">${escapeHTML(a.date)}</span><div class="menu-wrap"><button class="dots" onclick="toggleAlertMenu('annMenu')">⋮</button><div class="menu-pop" id="annMenu" style="display:none"><button onclick="clearAnnouncement('${a.id}')">Clear</button>${adminIsUnlocked()?`<button onclick="editAnnouncement('${a.id}')">Edit</button><button onclick="deleteAnnouncement('${a.id}')">Delete</button>`:""}</div></div></div><p>${escapeHTML(a.message)}</p></div>`:"<div class='empty'>No announcements yet.</div>";
+ const n=db.notifications; if(notificationIndex>=n.length)notificationIndex=Math.max(0,n.length-1);if(notificationIndex<0)notificationIndex=0;const item=n[notificationIndex],nc=document.getElementById("notificationControls");if(nc)nc.style.display=n.length>1?"flex":"none";
+ if(nbox)nbox.innerHTML=item?`<div class="item"><div class="admin-heading"><span>${escapeHTML(item.message)}</span><div class="menu-wrap"><button class="dots" onclick="toggleAlertMenu('notMenu')">⋮</button><div class="menu-pop" id="notMenu" style="display:none"><button onclick="clearNotification(${notificationIndex})">Clear</button></div></div></div><div class="small">${escapeHTML(item.date)}</div></div>`:"<div class='empty'>No notifications yet.</div>";
+ const acount=document.getElementById("announcementCounter"),ncount=document.getElementById("notificationCounter");if(acount)acount.textContent=db.announcements.length?(announcementIndex+1)+" of "+db.announcements.length:"0 of 0";if(ncount)ncount.textContent=n.length?(notificationIndex+1)+" of "+n.length:"0 of 0";
+}
+function moveAlert(type,dir){if(type==="announcement")announcementIndex=Math.max(0,Math.min(db.announcements.length-1,announcementIndex+dir));else notificationIndex=Math.max(0,Math.min(db.notifications.length-1,notificationIndex+dir));renderAnnouncements()}
+function toggleAlertMenu(id){const el=document.getElementById(id);if(el)el.style.display=el.style.display==="none"?"block":"none"}
+function clearAnnouncement(id){const i=db.announcements.findIndex(x=>x.id===id);if(i<0)return;if(!confirm("Clear this announcement from your Alerts?"))return;db.announcements.splice(i,1);announcementIndex=Math.max(0,Math.min(announcementIndex,db.announcements.length-1));saveDB();renderAnnouncements();toast("Announcement cleared.")}
+function clearNotification(i){if(!db.notifications[i])return;if(!confirm("Clear this notification?"))return;db.notifications.splice(i,1);notificationIndex=Math.max(0,Math.min(notificationIndex,db.notifications.length-1));saveDB();renderAnnouncements();toast("Notification cleared.")}
+function editAnnouncement(id){if(!adminIsUnlocked()){toast("Unlock admin first.");return}const a=db.announcements.find(x=>x.id===id);if(!a)return;const next=prompt("Edit announcement:",a.message);if(next===null)return;if(!next.trim()){toast("Announcement cannot be empty.");return}a.message=next.trim();a.date=new Date().toLocaleString()+" (edited)";saveDB();renderAnnouncements();toast("Announcement updated.")}
+function deleteAnnouncement(id){if(!adminIsUnlocked()){toast("Unlock admin first.");return}const a=db.announcements.find(x=>x.id===id);if(!a)return;if(!confirm("Delete this announcement permanently?"))return;db.announcements=db.announcements.filter(x=>x.id!==id);announcementIndex=Math.max(0,Math.min(announcementIndex,db.announcements.length-1));saveDB();renderAnnouncements();toast("Announcement deleted.")}
+
+function render(){
+ document.getElementById("balance").textContent=money(db.balance);
+ document.getElementById("withdrawBalance").textContent=money(db.balance);
+ document.getElementById("totalRewards").textContent=money(db.totalRewards);
+ document.getElementById("inviteCount").textContent=formatNumber(db.inviteCount);
+ document.getElementById("refCount").textContent=formatNumber(db.inviteCount);
+ const claimed=db.dailyDate===new Date().toDateString(),daily=document.getElementById("dailyButton");
+ daily.disabled=claimed;daily.textContent=claimed?"Daily reward claimed":"Claim ₱10 virtual reward";
+ document.getElementById("transactions").innerHTML=db.transactions.length?db.transactions.map(t=>`<div class="item"><b>${escapeHTML(t.description)}</b><div class="small">${escapeHTML(t.date)} · ${t.type==="Credit"?"+":"−"}${money(t.amount)}</div></div>`).join(""):"<div class='empty'>No transactions yet.</div>";
+ document.getElementById("withdrawals").innerHTML=db.withdrawals.length?db.withdrawals.map(w=>`<div class="item"><b>${money(w.amount)} · ${escapeHTML(w.status)}</b><div class="withdraw-ref">${escapeHTML(w.reference||w.id)}</div><div class="small">${escapeHTML(w.method)} · ${escapeHTML(w.date)}</div>${w.reason?`<div class="small">${escapeHTML(w.reason)}</div>`:""}</div>`).join(""):"<div class='empty'>No withdrawal requests yet.</div>";
+
+ renderUserStatus();renderAdmin();renderAnnouncements();renderGiveaway();
+}
+function adminIsUnlocked(){return sessionStorage.getItem("pp_admin_unlocked")==="yes"}
+function unlockAdmin(){
+ if(document.getElementById("adminPin").value!==ADMIN_PIN){toast("Incorrect PIN.");return}
+ sessionStorage.setItem("pp_admin_unlocked","yes");document.getElementById("adminPin").value="";renderAdmin();renderAnnouncements();toast("Admin unlocked. It will stay unlocked until you lock it.");
+}
+function lockAdmin(){sessionStorage.removeItem("pp_admin_unlocked");renderAdmin();renderAnnouncements();toast("Admin locked.")}
+function renderAdmin(){
+ const locked=document.getElementById("adminLocked"),unlocked=document.getElementById("adminUnlocked");if(!locked||!unlocked)return;
+ const isUnlocked=adminIsUnlocked();locked.style.display=isUnlocked?"none":"block";unlocked.style.display=isUnlocked?"block":"none";if(!isUnlocked)return;
+ const activeCount=db.withdrawals.filter(w=>w.status!=="Completed"&&w.status!=="Rejected").length;
+ document.getElementById("adminRequestCount").textContent=formatNumber(activeCount);
+ document.getElementById("adminBalance").textContent=money(db.balance);
+ document.getElementById("adminRewards").textContent=money(db.totalRewards);
+ document.getElementById("adminTransactionCount").textContent=formatNumber(db.transactions.length);renderGiveaway();
+ const box=document.getElementById("adminWithdrawals");
+ const controls=document.getElementById("adminWithdrawalControls");
+ if(!box)return;
+ if(!db.withdrawals.length){
+  box.innerHTML="<div class='empty'>No withdrawal requests yet.</div>";
+  controls.style.display="none";
+  return;
+ }
+ controls.style.display="flex";
+ if(adminWithdrawalIndex>=db.withdrawals.length)adminWithdrawalIndex=db.withdrawals.length-1;
+ if(adminWithdrawalIndex<0)adminWithdrawalIndex=0;
+ const w=db.withdrawals[adminWithdrawalIndex];
+ const isLocked=w.status==="Rejected"||w.status==="Completed";
+ box.innerHTML=`<div class="item">
+  <div class="admin-heading"><b>${money(w.amount)}</b><span class="tag ${statusClass(w.status)}">${escapeHTML(w.status)}</span></div>
+  <p class="withdraw-ref">${escapeHTML(w.reference||w.id)}</p>
+  <p class="small">Request ${adminWithdrawalIndex+1} of ${db.withdrawals.length}</p>
+  <p class="small">Username: ${escapeHTML(db.username)}</p>
+  <p class="small">Account name: ${escapeHTML(w.account||"Not provided")}</p>
+  <p class="small">Method: ${escapeHTML(w.method)}</p>
+  <p class="small">Date: ${escapeHTML(w.date)}</p>
+  <label>Update status</label>
+  <select id="status${w.id}" ${isLocked?"disabled":""}>
+   <option value="Pending" ${w.status==="Pending"?"selected":""}>Pending</option>
+   <option value="Processing" ${w.status==="Processing"?"selected":""}>Processing</option>
+   <option value="Paying" ${w.status==="Paying"?"selected":""}>Paying</option>
+   <option value="Completed" ${w.status==="Completed"?"selected":""}>Completed</option>
+   <option value="Rejected" ${w.status==="Rejected"?"selected":""}>Rejected</option>
+  </select>
+  <label>Admin message / rejection reason</label>
+  <input id="reason${w.id}" placeholder="e.g. Request update" value="${escapeHTML(w.reason)}" ${isLocked?"disabled":""}>
+  <button class="btn full" onclick="updateStatus(${w.id})" ${isLocked?"disabled":""}>${isLocked?"Request locked":"Save status"}</button>
+ </div>`;
+ document.getElementById("adminWithdrawalCounter").textContent=(adminWithdrawalIndex+1)+" of "+db.withdrawals.length;
+ document.getElementById("adminWithdrawalPrev").disabled=adminWithdrawalIndex===0;
+ document.getElementById("adminWithdrawalNext").disabled=adminWithdrawalIndex===db.withdrawals.length-1;
+}
+function moveAdminWithdrawal(direction){
+ if(!adminIsUnlocked())return;
+ adminWithdrawalIndex=Math.max(0,Math.min(db.withdrawals.length-1,adminWithdrawalIndex+direction));
+ renderAdmin();
+}
+function updateStatus(id){
+ if(!adminIsUnlocked()){toast("Unlock admin first.");return}
+ const w=db.withdrawals.find(x=>x.id===id);if(!w){toast("Request not found.");return}
+ if(w.status==="Rejected"||w.status==="Completed"){toast("This request is locked.");return}
+ const next=document.getElementById("status"+id).value,reason=document.getElementById("reason"+id).value.trim();
+ if(next==="Rejected"){
+  if(!confirm("Reject this simulated request and issue its virtual refund?"))return;
+  w.status="Rejected";w.reason=reason||"Request rejected.";
+  if(!w.refunded){db.balance+=w.amount;addTransaction("Credit",w.amount,"Virtual rejection refund");w.refunded=true;notify("Your simulated request "+(w.reference||id)+" was rejected. Its virtual amount was refunded.");}
+ }else{
+  w.status=next;w.reason=reason;if(next==="Completed")w.completedAt=Date.now();notify("Withdrawal request "+(w.reference||id)+" status changed to "+w.status+(w.reason?" — "+w.reason:""));
+ }
+ saveDB();render();withdrawalToast("Withdrawal "+(w.reference||id)+" updated: "+w.status);
+}
+function adminAddMoney(){
+ if(!adminIsUnlocked()){toast("Unlock admin first.");return}
+ const target=document.getElementById("adminTarget").value.trim().toLowerCase(),amount=Number(document.getElementById("adminAmount").value),reason=document.getElementById("adminCreditReason").value.trim()||"Admin virtual credit",send=document.getElementById("adminCreditNotify").checked;
+ if(target&&target!==db.username.toLowerCase()){toast("No matching local username. Shared backend is required for other users.");return}
+ if(!Number.isFinite(amount)||amount<=0){toast("Enter a valid amount.");return}
+ db.balance+=amount;db.totalRewards+=amount;addTransaction("Credit",amount,reason);if(send)notify(reason+" · "+money(amount));saveDB();render();document.getElementById("adminAmount").value="";toast("Virtual credits added.");
+}
+function publishAnnouncement(){
+ if(!adminIsUnlocked()){toast("Unlock admin first.");return}
+ const message=document.getElementById("announcementText").value.trim();if(!message){toast("Write an announcement first.");return}
+ db.announcements.unshift({id:"ANN-"+Date.now(),message,date:new Date().toLocaleString()});
+ document.getElementById("announcementText").value="";saveDB();renderAnnouncements();toast("Announcement published.");
+}
+function deleteAnnouncement(id){
+ if(!adminIsUnlocked()){toast("Unlock admin first.");return}
+ const a=db.announcements.find(x=>x.id===id);if(!a)return;
+ if(!confirm("Delete this announcement?"))return;
+ db.announcements=db.announcements.filter(x=>x.id!==id);saveDB();renderAnnouncements();toast("Announcement deleted.");
+}
+function sendCustomMessage(){
+ if(!adminIsUnlocked()){toast("Unlock admin first.");return}
+ const message=document.getElementById("customMessage").value.trim(),target=document.getElementById("customTarget").value,name=document.getElementById("customTargetName").value.trim();if(!message){toast("Write a message first.");return}
+ if(target==="one"&&name.toLowerCase()!==db.username.toLowerCase()){toast("That username is not available in this local-only profile.");return}
+ notify("Admin message: "+message);document.getElementById("customMessage").value="";saveDB();render();toast("Notification sent to this local profile.");
+}
+function resetAllMoneyStats(){
+ if(!adminIsUnlocked()){toast("Unlock admin first.");return}
+ if(!confirm("Reset ALL virtual money and statistics for this local Pera Plus profile? This clears balances, rewards, task/referral stats, transactions, and withdrawal records. Announcements and username will remain."))return;
+ db.balance=0;db.totalRewards=0;db.dailyDate="";db.adCount=0;db.adDate="";db.inviteCount=0;db.transactions=[];db.withdrawals=[];statusIndex=0;
+ notify("Local virtual money and statistics were reset by the administrator.");
+ saveDB();render();toast("Local virtual money and stats reset.");
+}
+function changeUsername(){
+ const name=prompt("Enter your new username:",db.username);if(name===null)return;const clean=name.trim();
+ if(!validName(clean)){toast("Use 3–20 letters, numbers, or underscores.");return}
+ db.username=clean;saveDB();startApp();toast("Username updated.");
+}
+function resetApp(){
+ if(!confirm("This will erase this browser's Pera Plus data. Continue?"))return;
+ localStorage.removeItem(DBKEY);sessionStorage.removeItem("pp_admin_unlocked");location.reload();
+}
+document.getElementById("newUsername").addEventListener("keydown",e=>{if(e.key==="Enter")saveUsername()});
+document.getElementById("adminPin").addEventListener("keydown",e=>{if(e.key==="Enter")unlockAdmin()});
+startApp();updateGiveawayClock();setInterval(updateGiveawayClock,1000);
+</script>
+</body>
+</html>
